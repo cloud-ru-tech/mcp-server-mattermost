@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `serialize_by_alias` (pydantic 2.11) keeps Mattermost field names such as `file` in tool results
   and output schemas, where FastMCP 4 would otherwise emit Python names such as `file_info`.
 
+### Fixed
+- Calls using the default team now log the resolved team ID at INFO level with the request ID,
+  so logs identify the selected team even when `team_id` is omitted or null (#11).
+
 ### Security
 - Lock `dnspython` 2.9.2 for Python 3.11+ to pick up the fix for CVE-2026-128089 (WKS record
   parsing DoS). Python 3.10 stays on `dnspython` 2.8.0; CVE-2026-128089 is suppressed in
