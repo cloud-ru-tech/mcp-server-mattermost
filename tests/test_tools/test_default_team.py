@@ -102,7 +102,7 @@ async def test_default_team_http_selection(mock_settings, monkeypatch, case, sel
 
 
 @pytest.mark.parametrize("case", TOOL_CASES, ids=[case[0] for case in TOOL_CASES])
-@pytest.mark.parametrize("invalid", ["missing", "null", "empty", "malformed"])
+@pytest.mark.parametrize("invalid", ["missing", "null", "empty", "malformed", "trailing_newline"])
 @respx.mock
 async def test_invalid_team_never_calls_mattermost(mock_settings, monkeypatch, case, invalid, tool_logs):
     """Missing configuration and invalid explicit IDs fail before any Mattermost request."""
@@ -115,8 +115,12 @@ async def test_invalid_team_never_calls_mattermost(mock_settings, monkeypatch, c
     args = dict(arguments)
     if invalid == "null":
         args["team_id"] = None
-    elif invalid != "missing":
-        args["team_id"] = "" if invalid == "empty" else "invalid"
+    elif invalid == "empty":
+        args["team_id"] = ""
+    elif invalid == "malformed":
+        args["team_id"] = "invalid"
+    elif invalid == "trailing_newline":
+        args["team_id"] = f"{OTHER_TEAM}\n"
     async with Client(server) as client:
         result = await client.call_tool(tool_name, args, raise_on_error=False)
 

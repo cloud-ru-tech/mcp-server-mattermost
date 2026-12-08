@@ -13,8 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `list_my_channels`, `get_channel_by_name`, `create_channel`, `search_messages`, `get_team`,
   and `get_team_members` in every authentication mode. `search_users` retains its unfiltered
   default. Requests continue to use the authenticated account's credentials and permissions.
-  Calls that use the default log the resolved team ID at INFO level with the request ID. Server
-  instructions state the configured default, or that none is set and `list_teams` finds a team.
+  Calls that use the default log the resolved team ID at INFO level (with `request_id` in JSON
+  logs). Server instructions state the configured default, or that none is set and `list_teams`
+  finds a team.
 
 ### Changed
 - Python tool functions `get_channel_by_name`, `create_channel`, and `search_messages` now require

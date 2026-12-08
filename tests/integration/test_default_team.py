@@ -11,25 +11,35 @@ from mcp_server_mattermost.config import get_settings
 from tests.integration.utils import cleanup_channel, make_test_name, to_dict
 
 
+@contextlib.asynccontextmanager
+async def _client_with_default_team(monkeypatch, default_team_id: str | None):
+    """Build an in-memory MCP client using a copy of session settings with default_team_id overridden."""
+    from mcp_server_mattermost.server import _create_mcp
+
+    # Keep the session-scoped get_settings() cache intact (preserving timeout, SSL, CA certs, etc.).
+    settings = get_settings().model_copy(update={"default_team_id": default_team_id})
+    for target in (
+        "mcp_server_mattermost.server.get_settings",
+        "mcp_server_mattermost.deps.get_settings",
+        "mcp_server_mattermost.auth_factory.get_settings",
+    ):
+        monkeypatch.setattr(target, lambda settings=settings: settings)
+    async with Client(_create_mcp()) as client:
+        yield client
+
+
 @pytest_asyncio.fixture(loop_scope="session")
 async def default_team_client(mattermost_env, monkeypatch):
     """MCP client of a server configured with the test team as its default."""
-    from mcp_server_mattermost.server import _create_mcp
+    async with _client_with_default_team(monkeypatch, mattermost_env.team_id) as client:
+        yield client
 
-    # The root conftest's autouse clean_env strips MATTERMOST_* per test; other
-    # integration tests rely on cached settings, this one rebuilds them.
-    monkeypatch.setenv("MATTERMOST_URL", mattermost_env.url)
-    monkeypatch.setenv("MATTERMOST_TOKEN", mattermost_env.token)
-    monkeypatch.setenv("MATTERMOST_DEFAULT_TEAM_ID", mattermost_env.team_id)
-    get_settings.cache_clear()
-    try:
-        async with Client(_create_mcp()) as client:
-            yield client
-    finally:
-        monkeypatch.delenv("MATTERMOST_DEFAULT_TEAM_ID")
-        get_settings.cache_clear()
-        # Re-cache while URL/token are still set, so later tests see settings without the default.
-        get_settings()
+
+@pytest_asyncio.fixture(loop_scope="session")
+async def no_default_team_client(mattermost_env, monkeypatch):
+    """MCP client of a server with MATTERMOST_DEFAULT_TEAM_ID explicitly unset."""
+    async with _client_with_default_team(monkeypatch, None) as client:
+        yield client
 
 
 @pytest_asyncio.fixture(loop_scope="session")
@@ -104,8 +114,7 @@ async def test_explicit_team_id_overrides_default(default_team_client, mattermos
     assert other_team["id"] != mattermost_env.team_id
 
 
-async def test_omitted_team_id_without_default_is_rejected(mcp_client):
+async def test_omitted_team_id_without_default_is_rejected(no_default_team_client):
     """Without a default, omitting team_id fails before any Mattermost call and points to list_teams."""
-    assert get_settings().default_team_id is None
     with pytest.raises(Exception, match=r"team_id is required.*list_teams"):
-        await mcp_client.call_tool("list_my_channels", {})
+        await no_default_team_client.call_tool("list_my_channels", {})

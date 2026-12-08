@@ -24,7 +24,7 @@ def validate_mattermost_id(v: str) -> str:
     Raises:
         ValueError: If format is invalid
     """
-    if not MATTERMOST_ID_PATTERN.match(v):
+    if not MATTERMOST_ID_PATTERN.fullmatch(v):
         msg = f"Invalid Mattermost ID format: '{v}'. Must be exactly 26 alphanumeric characters."
         raise ValueError(msg)
     return v

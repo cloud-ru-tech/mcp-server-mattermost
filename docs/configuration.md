@@ -50,9 +50,11 @@ even when a default is configured. Pass an explicit ID to restrict that search t
 
 The setting works with every authentication mode (`static_token`, `client_token`, and `oauth_proxy`).
 It selects a team only; requests still use the authenticated account's credentials and Mattermost permissions.
-In modes with per-client credentials, all clients share the configured default, but each client's access
-is checked with that client's credentials: non-members get Mattermost's 403/404, and members of several teams
-act in the default team whenever they omit `team_id`. If users work in different teams, leave the default unset.
+In modes with per-client credentials, all clients share the configured default, and Mattermost enforces each
+caller's permissions for the requested operation — denied requests return the upstream Mattermost error,
+though open teams may still expose basic team metadata to non-members with public-team listing permissions.
+Members of several teams act in the default team whenever they omit `team_id`. If users work in different
+teams, leave the default unset.
 
 ### Corporate gateway example
 
