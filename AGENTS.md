@@ -287,3 +287,4 @@ Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `doc
 
 - When using markdown (images, lists, bold) inside HTML blocks (`<div>`, `<details>`) in MkDocs — add `md_in_html` extension and `markdown` attribute on the HTML tag, otherwise content renders as plain text
 - When adding CSS class to an image in MkDocs — use `attr_list` extension with `![alt](path){ .classname }` instead of wrapping in `<div class="...">`. Cleaner, no HTML needed
+- When adding a non-user-facing directory under `docs/` (e.g. `adr/`, `agents/`, `backlog/`), list it under `exclude_docs` in `mkdocs.yml` so ReadTheDocs does not publish it
