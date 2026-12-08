@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and output schemas, where FastMCP 4 would otherwise emit Python names such as `file_info`.
 
 ### Security
+- Lock `dnspython` 2.9.2 for Python 3.11+ to pick up the fix for CVE-2026-128089 (WKS record
+  parsing DoS). Python 3.10 stays on `dnspython` 2.8.0; CVE-2026-128089 is suppressed in
+  `.trivyignore` because no DNS zone files or WKS records are parsed.
 - Require `fastmcp>=4.1.2` and lock 4.1.5 to fix GHSA-7xgj-8392-5q4r (authorization skipped for
   components changed by transforms) and GHSA-vqqp-x5qm-5qp4. FastMCP 4.1 also accepts `"auto"` for
   `session_idle_timeout`, which the `http_app` override now allows.
