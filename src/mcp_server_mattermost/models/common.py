@@ -24,7 +24,7 @@ def validate_mattermost_id(v: str) -> str:
     Raises:
         ValueError: If format is invalid
     """
-    if not MATTERMOST_ID_PATTERN.match(v):
+    if not MATTERMOST_ID_PATTERN.fullmatch(v):
         msg = f"Invalid Mattermost ID format: '{v}'. Must be exactly 26 alphanumeric characters."
         raise ValueError(msg)
     return v
@@ -45,6 +45,16 @@ ChannelId = Annotated[MattermostId, Field(description=_id_desc("channel"))]
 UserId = Annotated[MattermostId, Field(description=_id_desc("user"))]
 
 TeamId = Annotated[MattermostId, Field(description=_id_desc("team"))]
+
+DefaultableTeamId = Annotated[
+    TeamId | None,
+    Field(
+        description=(
+            "26-character team identifier. Omit or pass null to use MATTERMOST_DEFAULT_TEAM_ID; "
+            "an explicit ID overrides the default. Required if no default is configured."
+        ),
+    ),
+]
 
 PostId = Annotated[MattermostId, Field(description=_id_desc("post/message"))]
 

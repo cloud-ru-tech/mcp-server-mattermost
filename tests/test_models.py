@@ -695,3 +695,7 @@ class TestModelsExports:
         # Invalid ID
         with pytest.raises(ValueError):
             validate_mattermost_id("invalid")
+
+        # Trailing newline must not match $
+        with pytest.raises(ValueError):
+            validate_mattermost_id("abcdefghijklmnopqrstuvwxyz\n")
