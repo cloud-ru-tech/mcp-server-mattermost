@@ -10,3 +10,9 @@
 # stays on 2.8.0. Not exploitable: dnspython is pulled in only by email-validator, which pydantic
 # calls with check_deliverability=False, so no DNS queries run. Remove when Python 3.10 is dropped.
 CVE-2026-114605  # not exploitable in our context; review by 2027-02-01
+
+# dnspython WKS record from_text() DoS via out-of-range service numbers (fixed in 2.9.2). Python 3.11+
+# locks 2.9.2; the Python 3.10 lock stays on 2.8.0. Not exploitable: dnspython is pulled in only by
+# email-validator (pydantic calls it with check_deliverability=False), and no DNS zone files or WKS
+# records are parsed. Remove when Python 3.10 is dropped.
+CVE-2026-128089  # not exploitable in our context; review by 2027-02-01
