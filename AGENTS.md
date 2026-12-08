@@ -268,6 +268,20 @@ uv run pytest                 # tests
 
 Do NOT commit code that has lint, type, or test errors.
 
+## Agent Skills
+
+### Issue Tracker
+
+Issues and specs are tracked in GitHub Issues (`cloud-ru-tech/mcp-server-mattermost`) via `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage Labels
+
+Default five-role triage label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain Docs
+
+Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
+
 ## Lessons Learned
 
 - When using markdown (images, lists, bold) inside HTML blocks (`<div>`, `<details>`) in MkDocs — add `md_in_html` extension and `markdown` attribute on the HTML tag, otherwise content renders as plain text

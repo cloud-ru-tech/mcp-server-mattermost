@@ -45,6 +45,7 @@ nav:
       - Bookmarks: tools/bookmarks.md
 
 exclude_docs: |
+  agents/
   plans/
   lessons/
 
